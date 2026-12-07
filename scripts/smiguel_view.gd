@@ -173,7 +173,8 @@ func _on_fx(kind: String, a: Array) -> void:
 			if avs.has(id) and _lines[n] != null:
 				_play(_lines[n], (avs[id] as Node3D).position + Vector3(0, 1.4, 0), -4.0, 1.0, avs[id])
 		"unlocked":
-			if int(a[0]) == net.my_id and str(a[1]) == "smiguel":
+			var quiet: bool = a.size() > 2 and bool(a[2])   # (beating the boss: the prize screen tells it)
+			if int(a[0]) == net.my_id and str(a[1]) == "smiguel" and not quiet:
 				main.toast("¡You unlocked SMIGUEL! Play as him: Esc > Character")
 
 

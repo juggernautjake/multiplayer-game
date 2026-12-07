@@ -608,10 +608,11 @@ var smiguel := SmiguelPeek.new()     # v0.13.0: he peeks at you now and then (se
 var smiguel_off := false             # (tests and bots)
 
 
-func unlock(p: ServerPlayer, what: String) -> void:
+## `quiet`: no "You unlocked" toast (v0.13.3: beating Thunderhorn -- the prize screen tells it, at the very end).
+func unlock(p: ServerPlayer, what: String, quiet := false) -> void:
 	if not p.unlocks.has(what):
 		p.unlocks.append(what)
-		_fx("unlocked", [p.id, what])
+		_fx("unlocked", [p.id, what, quiet])
 		_server_send_roster()
 		save_progress()
 
@@ -3291,7 +3292,7 @@ func _server_boss() -> void:
 			boss_state(server_tick, [])
 		for id in boss_fighters:   # v0.13.0: everyone who fought him unlocks Smiguel
 			if players.has(id) and not players[id].npc:
-				unlock(players[id], "smiguel")
+				unlock(players[id], "smiguel", true)
 		_result("victory")
 		return
 	var down := 0

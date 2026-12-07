@@ -50,9 +50,11 @@ const BPM := 165.0
 const PIC := "smiguel_el_magnifico.png"
 const CREDIT := "Music: \"Mariachi Snooze\" Kevin MacLeod (incompetech.com) — CC BY 3.0"
 const LINES := ["CONGRATULATIONS!", "Now that you have beaten the boss, you get the final prize!",
-	"You have unlocked SMIGUEL as a playable character!
-(Esc > Character to play as him)",   # v0.13.0
 	"Are you ready for your prize?", "Here it comes!"]
+## v0.13.3 (Jacob: "do not say that smiguel is an unlockable character before the final prize screen. It should just
+## say it at the top of the screen"): the unlock is told only in the fiesta, in a band across the top (_draw_unlock).
+const UNLOCK_TEXT := "You have unlocked SMIGUEL as a playable character!   (Esc > Character to play as him)"
+const UNLOCK_AT := 1.2   # s into the fiesta: after the slam
 const FIESTA_LEN := 24.0   # the meme show's loop, in seconds
 
 ## The captions: [start, end, text, font size (at 720 p), height on screen (0-1), wobble]
@@ -1546,6 +1548,7 @@ func _draw_top() -> void:
 			if line == 0:
 				_wobble_text("CONGRATULATIONS!", Vector2(sz.x / 2.0, sz.y * 0.42), int(84 * k), t, 99.0, 1.0, 0.0)
 		Mode.FIESTA:
+			_draw_unlock(sz, k)
 			var hidden := _in(19.0, 21.0) or _in(21.8, 22.5)
 			if not hidden:
 				var y := sz.y * (0.17 if not _in(17.0, 19.0) else 0.12)
@@ -1566,6 +1569,28 @@ func _draw_top() -> void:
 				if _in(h, h + 0.5):
 					var p := _pinata_pos(sz) + Vector2(-90, 60) * k
 					_wobble_text(["¡PUM!", "¡PAZ!"][i], p, int(54 * k), cyc - h, 0.5, 0.6, 3.0)
+
+
+## The unlock, told at last: a dark band across the very top of the fiesta (over the flags' string) with the news in
+## gold, sliding down once the slam is over and staying while the fiesta lasts.
+func _draw_unlock(sz: Vector2, k: float) -> void:
+	if t < UNLOCK_AT:
+		return
+	var u := clampf((t - UNLOCK_AT) / 0.35, 0.0, 1.0)
+	var bh := 44.0 * k
+	var y0 := -bh * (1.0 - u * u * (3.0 - 2.0 * u))
+	top.draw_rect(Rect2(0, y0, sz.x, bh), Color(0.05, 0.02, 0.1, 0.82))
+	top.draw_rect(Rect2(0, y0 + bh - 3.0 * k, sz.x, 3.0 * k), Color("ffd23f"))
+	var f := ThemeDB.fallback_font
+	var fs := int(24 * k)
+	var w := f.get_string_size(UNLOCK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if w > sz.x * 0.96:
+		fs = int(fs * sz.x * 0.96 / w)
+		w = f.get_string_size(UNLOCK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var pulse := 1.0 + 0.25 * maxf(0.0, sin(t * PI * BPM / 60.0))
+	var at := Vector2(sz.x / 2.0 - w / 2.0, y0 + bh / 2.0 + fs * 0.35)
+	top.draw_string_outline(f, at, UNLOCK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, maxi(4, fs / 5), Color.BLACK)
+	top.draw_string(f, at, UNLOCK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("ffd23f") * Color(pulse, pulse, pulse))
 
 
 ## Bouncy, wobbly text: each letter pops in after the one before (elastic), bobs and rocks on its own, and cycles
